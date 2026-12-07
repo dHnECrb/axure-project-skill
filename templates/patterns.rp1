@@ -1,0 +1,154 @@
+# ============================================================================
+# 页面模式库 —— 把常用交互结构直接抄进自己的页面
+# 每个模式都是独立 page, 编译后可在 Axure 里单独查看效果
+# 语法说明见 docs/07-RP1-DSL速查表.md
+# ============================================================================
+rp/1 target=9 name="页面模式库" domain=mobile theme=aurora-glass
+
+palette:
+  # ======================================================================
+  # 主题槽位 -- 中性占位色, 不是最终设计。
+  # 每个新项目必须重新做主题决策, 详见:
+  #   docs/08-反模板化设计决策指南.md
+  #   templates/theme-slots.rp1
+  # ======================================================================
+  $bg = #0E1117
+  $surface = #161A23
+  $surface-2 = #1E232E
+  $surface-3 = #2A303D
+  $line = #303747
+  $brand = #7C8FB5
+  $sys = #6FB3C4
+  $act = #D29A5E
+  $ink = #F0F2F5
+  $ink-2 = #BFC5D0
+  $ink-3 = #7A8296
+
+model Row id=text no=text title=text desc=text
+dataset rows model=Row
+  - id=r1 no="01" title="第一行" desc="说明 A"
+  - id=r2 no="02" title="第二行" desc="说明 B"
+  - id=r3 no="03" title="第三行" desc="说明 C"
+
+var $style = "赛博霓虹"
+var $duration = 30
+var $status = "尚未开始"
+
+# --------------------------------------------------------------------------
+# 模式一: 多态选择器 (风格三态) —— 解决"文字变了样式没变"的经典问题
+# 关键: 每个 state 内放一套按钮, 只有当前选中项是实心强调色
+# --------------------------------------------------------------------------
+page #p1 name="模式一 多态选择器" device=iphone-x
+  phone-shell #shell title="多态选择器" backText="返回" backPage="p0" gap=14
+    label #styleLabel name="风格标签" [fillx20] "视觉风格" fontSize=13 color=$ink-3
+    dynamic-panel #stylePanel name="视觉风格选择器" [fillx38]
+      :state cyber
+        row #cyberRow name="赛博霓虹选项行" [fillx38] layout=row gap=8
+          button #cyberOn name="赛博霓虹-选中" [fillx38] "赛博霓虹" fill=$act color=#1A1205 fontSize=12 fontWeight=600
+            +onClick [{"type":"set-variable","variable":"style","value":"赛博霓虹"}]
+          button #auroraOff name="极光玻璃-未选" [fillx38] "极光玻璃" variant=secondary fontSize=12
+            +onClick [{"type":"set-variable","variable":"style","value":"极光玻璃"},{"type":"set-panel-state","target":"stylePanel","state":"aurora"}]
+          button #filmOff name="胶片写实-未选" [fillx38] "胶片写实" variant=secondary fontSize=12
+            +onClick [{"type":"set-variable","variable":"style","value":"胶片写实"},{"type":"set-panel-state","target":"stylePanel","state":"film"}]
+      :state aurora
+        row #auroraRow name="极光玻璃选项行" [fillx38] layout=row gap=8
+          button #cyberOff2 name="赛博霓虹-未选2" [fillx38] "赛博霓虹" variant=secondary fontSize=12
+            +onClick [{"type":"set-variable","variable":"style","value":"赛博霓虹"},{"type":"set-panel-state","target":"stylePanel","state":"cyber"}]
+          button #auroraOn name="极光玻璃-选中" [fillx38] "极光玻璃" fill=$act color=#1A1205 fontSize=12 fontWeight=600
+            +onClick [{"type":"set-variable","variable":"style","value":"极光玻璃"}]
+          button #filmOff2 name="胶片写实-未选2" [fillx38] "胶片写实" variant=secondary fontSize=12
+            +onClick [{"type":"set-variable","variable":"style","value":"胶片写实"},{"type":"set-panel-state","target":"stylePanel","state":"film"}]
+      :state film
+        row #filmRow name="胶片写实选项行" [fillx38] layout=row gap=8
+          button #cyberOff3 name="赛博霓虹-未选3" [fillx38] "赛博霓虹" variant=secondary fontSize=12
+            +onClick [{"type":"set-variable","variable":"style","value":"赛博霓虹"},{"type":"set-panel-state","target":"stylePanel","state":"cyber"}]
+          button #auroraOff2 name="极光玻璃-未选2" [fillx38] "极光玻璃" variant=secondary fontSize=12
+            +onClick [{"type":"set-variable","variable":"style","value":"极光玻璃"},{"type":"set-panel-state","target":"stylePanel","state":"aurora"}]
+          button #filmOn name="胶片写实-选中" [fillx38] "胶片写实" fill=$act color=#1A1205 fontSize=12 fontWeight=600
+            +onClick [{"type":"set-variable","variable":"style","value":"胶片写实"}]
+    label #styleNow name="当前风格摘要" [fillx20] "='当前风格：' + var.style + ' · 时长 ' + text(var.duration) + ' 秒'" fontSize=12 color=$ink-3
+    button #goBack name="返回按钮" [fillx48] "返回" goto=p0 variant=secondary fontSize=15
+
+# --------------------------------------------------------------------------
+# 模式二: 双态生成面板 —— 结果页与骨架页共用同一容器, 切换不跳版
+# --------------------------------------------------------------------------
+page #p2 name="模式二 双态生成" device=iphone-x
+  phone-shell #shell title="双态生成" backText="返回" backPage="p0" gap=14
+    dynamic-panel #resultPanel name="结果面板" [fillx500]
+      :state ready
+        box #readyBox name="结果内容" [fillx500] layout=column gap=12
+          label #readyTitle name="结果标题" [fillx28] "AI 已完成" fontSize=16 fontWeight=600 color=$ink
+          box #readyCard name="结果卡片" [fillx120] padding=14 gap=8 radius=16 fill=$surface-2
+            label #readyText name="结果文本" [fillx80] "这里放解析结果或生成产物。" fontSize=14 lineHeight=22 color=$ink-2
+          box #readyActions name="结果操作" [fillx48] layout=row gap=10
+            button #regen name="重新生成按钮" [fillx48] "重新生成" variant=secondary fontSize=13
+              +onClick [{"type":"set-panel-state","target":"resultPanel","state":"loading"}]
+            button #next name="下一步按钮" [fillx48] "下一步" goto=p0 fill=$brand color=#0E1117 fontSize=13 fontWeight=600
+      :state loading
+        box #loadingBox name="生成中内容" [fillx500] layout=column gap=12
+          label #loadingTitle name="生成中标题" [fillx28] "AI 正在生成…" fontSize=16 fontWeight=600 color=$ink
+          paragraph #loadingHint name="生成中说明" [fillx44] "正在处理，可以随时中断。" fontSize=13 lineHeight=20 color=$ink-3
+          box #skel1 name="骨架占位1" [fillx64] layout=column fill=$surface-2 radius=14
+          box #skel2 name="骨架占位2" [fillx64] layout=column fill=$surface-2 radius=14
+          box #skel3 name="骨架占位3" [fillx64] layout=column fill=$surface-2 radius=14
+          button #cancel name="取消生成按钮" [fillx48] "取消生成" variant=secondary
+            +onClick [{"type":"set-panel-state","target":"resultPanel","state":"ready"}]
+    button #trigger name="演示生成态按钮" [fillx44] "演示生成态" variant=secondary fontSize=13
+      +onClick [{"type":"set-panel-state","target":"resultPanel","state":"loading"}]
+
+# --------------------------------------------------------------------------
+# 模式三: 重复器列表 —— 数据绑定, 每行内容不同
+# --------------------------------------------------------------------------
+page #p3 name="模式三 重复器列表" device=iphone-x
+  phone-shell #shell title="重复器列表" backText="返回" backPage="p0" gap=14
+    box #listBox name="列表容器" [fillx220] layout=column gap=8
+      repeater #rowList name="数据列表" dataset=rows key=id w=fill h=204 rowHeight=64 pageSize=3
+        :template
+          box #rowItem name="列表条目" [fillx64] layout=row gap=10 padding=10 radius=14 fill=$surface-2
+            badge #rowNo name="条目编号" [fillx40] text={"item":"no"} fill=$surface-3 color=$sys fontSize=12
+            box #rowInfo name="条目信息" [fillx44] layout=column gap=4
+              label #rowTitle name="条目标题" [fillx22] text={"item":"title"} fontSize=14 fontWeight=600 color=$ink
+              label #rowDesc name="条目说明" [fillx20] text={"item":"desc"} fontSize=11 color=$ink-3
+    button #back3 name="返回按钮" [fillx48] "返回" goto=p0 variant=secondary fontSize=15
+
+# --------------------------------------------------------------------------
+# 模式四: 卡片网格 + 变量状态行 + 顶栏右侧动作
+# --------------------------------------------------------------------------
+page #p4 name="模式四 卡片网格" device=iphone-x
+  phone-shell #shell title="卡片网格" backText="返回" backPage="p0" rightText="导出" rightPage="p0" gap=12
+    row #lockRow name="标签行" [fillx36] layout=row gap=8
+      badge #lockTag name="标签" [fillx36] "状态标签" fill=#7C8FB51A color=$brand
+      label #statusLabel name="状态提示" [fillx36] text={"variable":"status"} fontSize=12 color=$sys
+    row #grid1 name="卡片网格-上排" [fillx116] layout=row gap=8
+      box #card1 name="卡片1" [fillx116] layout=column gap=6 padding=6 radius=14 fill=$surface-2
+        box #thumb1 name="缩略图占位" [fillx68] layout=column fill=$surface-3 radius=10
+        label #cardLabel1 name="卡片标签1" [fillx18] "ITEM 01" fontSize=11 color=$ink-3
+      box #card2 name="卡片2" [fillx116] layout=column gap=6 padding=6 radius=14 fill=$surface-2
+        box #thumb2 name="缩略图占位" [fillx68] layout=column fill=$surface-3 radius=10
+        label #cardLabel2 name="卡片标签2" [fillx18] "ITEM 02" fontSize=11 color=$ink-3
+    row #grid2 name="卡片网格-下排" [fillx116] layout=row gap=8
+      box #card3 name="卡片3" [fillx116] layout=column gap=6 padding=6 radius=14 fill=$surface-2
+        box #thumb3 name="缩略图占位" [fillx68] layout=column fill=$surface-3 radius=10
+        label #cardLabel3 name="卡片标签3" [fillx18] "ITEM 03" fontSize=11 color=$ink-3
+      box #card4 name="卡片4" [fillx116] layout=column gap=6 padding=6 radius=14 fill=$surface-2
+        box #thumb4 name="缩略图占位" [fillx68] layout=column fill=$surface-3 radius=10
+        label #cardLabel4 name="卡片标签4" [fillx18] "ITEM 04" fontSize=11 color=$ink-3
+    row #cardActions name="操作行" [fillx44] layout=row gap=10
+      button #minorBtn name="次要按钮" [fillx44] "次要操作" variant=secondary fontSize=13
+      button #mainBtn name="主按钮" [fillx44] "主操作" fill=$act color=#1A1205 fontSize=13 fontWeight=600
+        +onClick [{"type":"set-variable","variable":"status","value":"已提交"},{"type":"set-text","target":"statusLabel","text":"已提交"}]
+
+# --------------------------------------------------------------------------
+# 索引页: 四个模式的入口
+# --------------------------------------------------------------------------
+page #p0 name="模式索引" device=iphone-x
+  phone-shell #shell title="页面模式库" gap=14
+    label #indexTitle name="索引标题" [fillx32] "页面模式库" fontSize=22 fontWeight=700 color=$ink
+    card #i1 name="入口卡片1" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #b1 name="模式一入口" [fillx44] "模式一 多态选择器" goto=p1 variant=secondary fontSize=13
+    card #i2 name="入口卡片2" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #b2 name="模式二入口" [fillx44] "模式二 双态生成" goto=p2 variant=secondary fontSize=13
+    card #i3 name="入口卡片3" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #b3 name="模式三入口" [fillx44] "模式三 重复器列表" goto=p3 variant=secondary fontSize=13
+    card #i4 name="入口卡片4" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #b4 name="模式四入口" [fillx44] "模式四 卡片网格" goto=p4 variant=secondary fontSize=13

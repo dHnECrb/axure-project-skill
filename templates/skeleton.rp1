@@ -1,0 +1,63 @@
+# ============================================================================
+# 最小可编译骨架 —— 复制后改成自己的页面
+# 编译: tools\compile.ps1 -Spec skeleton.rp1 -OutDir <out>
+# 语法说明见 docs/07-RP1-DSL速查表.md
+# ============================================================================
+rp/1 target=9 name="骨架示例" domain=mobile theme=aurora-glass
+
+palette:
+  # ======================================================================
+  # 主题槽位 -- 下面这组色值是**中性占位**, 不是最终设计。
+  # 开工前必须按本项目的设计决策替换它们, 详见:
+  #   docs/08-反模板化设计决策指南.md
+  #   templates/theme-slots.rp1
+  # 这组值刻意做得低饱和, 是为了让你一眼看出"还没做主题",
+  # 而不是把上一个项目的配色直接搬过来。
+  # ======================================================================
+  $bg = #0E1117
+  $surface = #161A23
+  $surface-2 = #1E232E
+  $surface-3 = #2A303D
+  $line = #303747
+  $brand = #7C8FB5
+  $sys = #6FB3C4
+  $act = #D29A5E
+  $ink = #F0F2F5
+  $ink-2 = #BFC5D0
+  $ink-3 = #7A8296
+
+model Item id=text no=text title=text desc=text
+dataset items model=Item
+  - id=i1 no="01" title="示例条目一" desc="副说明文本"
+  - id=i2 no="02" title="示例条目二" desc="副说明文本"
+
+var $status = "初始状态"
+
+page #home name="首页" device=iphone-x
+  phone-shell #shell title="骨架示例" subtitle="副标题" gap=14 tabBar={"type":"tab-bar","id":"nav","active":"home","activeIndicator":"dot","activeColor":"#22D3EE","inactiveColor":"#7C8AA5","activeFill":"#22D3EE1A","itemFlex":1,"items":[{"id":"home","label":"首页","goto":"home"}]}
+    label #greet name="欢迎语" [fillx20] "你好" fontSize=13 color=$ink-3
+    label #heroTitle name="主标题" [fillx76] "把一句标题放在这里" fontSize=26 fontWeight=700 lineHeight=34 color=$ink
+    card #heroCard name="主行动卡片" [fillx176] padding=18 gap=12 radius=20 fill=$surface stroke=$line strokeWidth=1 gradient="linear-gradient(140deg,#3A4A6B 0%,#161A23 58%)"
+      label #heroTag name="卡片标签" [fillx22] "AI 能力" fontSize=13 fontWeight=600 color=$accent
+      paragraph #heroDesc name="卡片说明" [fillx48] "在这里写这一块的作用说明。" fontSize=14 lineHeight=22 color=$ink-2
+      button #startBrief name="开始创作按钮" [fillx44] "开启下一步" goto=detail fill=$act color=#1A1205 fontWeight=600
+    row #listHead [fillx32] layout=row gap=8
+      badge #countTag name="数量标签" [fillx32] "2 条" fill=#7C8FB51A color=$brand
+      label #stateLabel name="状态提示" [fillx32] text={"variable":"status"} fontSize=13 color=$ink-2
+    box #listBox name="列表容器" [fillx168] layout=column gap=8
+      repeater #itemList name="示例列表" dataset=items key=id w=fill h=160 rowHeight=80 pageSize=2
+        :template
+          box #itemRow name="列表条目" [fillx80] layout=row gap=10 padding=10 radius=14 fill=$surface-2
+            badge #itemNo name="条目编号" [fillx40] text={"item":"no"} fill=$surface-3 color=$accent fontSize=12
+            box #itemInfo name="条目信息" [fillx44] layout=column gap=4
+              label #itemTitle name="条目标题" [fillx22] text={"item":"title"} fontSize=14 fontWeight=600 color=$ink
+              label #itemDesc name="条目说明" [fillx20] text={"item":"desc"} fontSize=11 color=$ink-3
+    button #doAction name="主行动按钮" [fillx48] "执行动作" fill=$act color=#1A1205 fontSize=15 fontWeight=700
+      +onClick [{"type":"set-variable","variable":"status","value":"已执行 · 00:00 / 00:52"},{"type":"set-text","target":"stateLabel","text":"已执行 · 00:00 / 00:52"}]
+
+page #detail name="详情页" device=iphone-x
+  phone-shell #shell title="详情页" backText="返回" backPage="home" gap=14
+    label #detailTitle name="详情标题" [fillx32] "详情页标题" fontSize=22 fontWeight=700 color=$ink
+    card #detailCard name="详情卡片" [fillx240] padding=16 gap=10 radius=16 fill=$surface stroke=$line strokeWidth=1
+      label #detailText name="详情文本" [fillx180] "这里是详情内容。" fontSize=14 lineHeight=22 color=$ink-2
+    button #backBtn name="返回按钮" [fillx48] "返回首页" goto=home variant=secondary fontSize=15
