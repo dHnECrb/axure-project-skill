@@ -1,0 +1,162 @@
+# ============================================================================
+# 导航形态范例库 —— 导航位置、样式、返回按钮都不是只有一种
+#
+# 背景: 上一项目《镜界 MIRRORFORGE》用的是"底部文字标签 + 文字返回",
+#       另一位使用者的项目也因此长成了同一个样子。
+#       本文件把**可选项**摆出来, 由你按项目决策挑 (见 docs/08 决策卡 D4/D9)。
+#
+# 四种形态 (本文件各占一页, 互为对照):
+#   A. 底部标签导航      —— 文字 / 图标 / 图片三种条目样式
+#   B. 左上角菜单键抽屉   —— 点击左上角弹出导航面板 (不占底部空间)
+#   C. 顶栏返回按钮变体   —— "返回" / "<" / "<-" / 无返回 (关闭)
+#   D. 侧边常驻导航      —— 适合一级区多的一级导航
+#
+# 关键提醒:
+#   1. 下面四种是**候选**, 不是默认。同一项目里不要同时用两种导航。
+#   2. 抽屉与顶栏的组合方式有多种, 这里只演示一种可编译写法。
+#   3. 抽屉面板用 dynamic-panel 的两个状态实现 (收起 / 展开)。
+#
+# 语法说明见 docs/07-RP1-DSL速查表.md
+# ============================================================================
+rp/1 target=9 name="导航形态范例库" domain=mobile theme=aurora-glass
+
+palette:
+  # ======================================================================
+  # 中性占位色, 不是最终设计。开工前必须按本项目的设计决策替换。
+  # 详见 docs/08-反模板化设计决策指南.md
+  # ======================================================================
+  $bg = #0E1117
+  $surface = #161A23
+  $surface-2 = #1E232E
+  $surface-3 = #2A303D
+  $line = #303747
+  $brand = #7C8FB5
+  $sys = #6FB3C4
+  $act = #D29A5E
+  $ink = #F0F2F5
+  $ink-2 = #BFC5D0
+  $ink-3 = #7A8296
+
+var $drawerOpen = "false"
+
+# --------------------------------------------------------------------------
+# 形态 A: 底部标签导航 —— 三种条目样式放在同一页做对照
+#   A1 纯文字  A2 图标+文字  A3 图片条目
+# 标签项的 icon 属性用编译器内置图标名 (sparkles/search/chart/home/...)
+# --------------------------------------------------------------------------
+page #navBottom name="底部导航" device=iphone-x
+  phone-shell #shell title="底部导航" backText="返回" backPage="navIndex" gap=14
+    label #navNote name="说明" [fillx20] "当前页: 文字条目" fontSize=13 color=$ink-3
+    label #navTitle name="标题" [fillx32] "条目样式三选一" fontSize=22 fontWeight=700 color=$ink
+    card #navCard name="说明卡片" [fillx120] padding=14 gap=8 radius=16 fill=$surface-2
+      label #navCardText name="卡片文本" [fillx80] "文字条目最省空间; 图标条目靠形状识别; 图片条目靠视觉识别。三者不要混用同屏。" fontSize=14 lineHeight=22 color=$ink-2
+    button #navAction name="操作按钮" [fillx48] "继续" fill=$act color=#1A1205 fontSize=15 fontWeight=700
+  # A1 纯文字条目
+  # A2 图标条目: items[].icon 指定图标名, 选中态用 activeColor 区分
+  # A3 图片条目: 用 image 元素自行拼装导航条, 见本页底部 navImage 区块
+page #navIcons name="图标导航" device=iphone-x
+  phone-shell #shell title="图标导航" backText="<" backPage="navIndex" gap=14
+    label #iconNote name="说明" [fillx20] "当前页: 图标条目" fontSize=13 color=$ink-3
+    label #iconTitle name="标题" [fillx32] "图标承担识别" fontSize=22 fontWeight=700 color=$ink
+    paragraph #iconDesc name="说明文本" [fillx60] "条目带图标时, 文字退居辅助, 颜色对比承担状态区分。" fontSize=14 lineHeight=22 color=$ink-2
+    box #iconNav name="图标导航条" [fillx64] layout=row gap=8
+      box #iconItem1 name="图标条目1" [fillx64] layout=column gap=4 padding=6 radius=12 fill=$surface-2
+        icon #iconGlyph1 name="图标条目图标1" [24x24] icon="home" color=$sys
+        label #iconText1 name="图标条目文字1" [fillx18] "首页" fontSize=11 color=$ink-2
+      box #iconItem2 name="图标条目2" [fillx64] layout=column gap=4 padding=6 radius=12 fill=$surface-2
+        icon #iconGlyph2 name="图标条目图标2" [24x24] icon="search" color=$ink-3
+        label #iconText2 name="图标条目文字2" [fillx18] "搜索" fontSize=11 color=$ink-3
+      box #iconItem3 name="图标条目3" [fillx64] layout=column gap=4 padding=6 radius=12 fill=$surface-2
+        icon #iconGlyph3 name="图标条目图标3" [24x24] icon="chart" color=$ink-3
+        label #iconText3 name="图标条目文字3" [fillx18] "统计" fontSize=11 color=$ink-3
+# A3 图片条目: 导航条由图片元素手工拼装, 可用任意图片, 不受内置图标集限制
+page #navImage name="图片导航" device=iphone-x
+  phone-shell #shell title="图片导航" backText="<-" backPage="navIndex" gap=14
+    label #imgNote name="说明" [fillx20] "当前页: 图片条目" fontSize=13 color=$ink-3
+    label #imgTitle name="标题" [fillx32] "图片承担识别" fontSize=22 fontWeight=700 color=$ink
+    row #imgNav name="图片导航条" [fillx64] layout=row gap=10 justify=between
+      box #navPic1 name="图片条目1" [fillx64] layout=column gap=4 padding=6 radius=12 fill=$surface-2
+        icon #navIcon1 name="图片条目图标1" [24x24] icon="home" color=$sys
+        label #navText1 name="图片条目文字1" [fillx18] "首页" fontSize=11 color=$ink-2
+      box #navPic2 name="图片条目2" [fillx64] layout=column gap=4 padding=6 radius=12 fill=$surface-2
+        icon #navIcon2 name="图片条目图标2" [24x24] icon="search" color=$ink-3
+        label #navText2 name="图片条目文字2" [fillx18] "搜索" fontSize=11 color=$ink-3
+      box #navPic3 name="图片条目3" [fillx64] layout=column gap=4 padding=6 radius=12 fill=$surface-2
+        icon #navIcon3 name="图片条目图标3" [24x24] icon="chart" color=$ink-3
+        label #navText3 name="图片条目文字3" [fillx18] "统计" fontSize=11 color=$ink-3
+    label #imgAssetNote name="图片资源说明" [fillx36] "把 icon 换成 image 即可用真实图片做导航条目: image #pic [24x24] src=\"assets/nav_home.png\"" fontSize=11 lineHeight=17 color=$ink-3
+
+# --------------------------------------------------------------------------
+# 形态 B: 左上角菜单键弹出抽屉导航
+#   实现: 顶部栏左侧放菜单按钮, 点击切换 drawer 面板的 open/closed 状态
+#   抽屉用 dynamic-panel 两个状态, 初始态放在最前 (收起)
+#   面板用 pin/absolute 定位到左侧, 展开态填满内容区
+# --------------------------------------------------------------------------
+page #navDrawer name="抽屉导航" device=iphone-x
+  phone-shell #shell title="抽屉导航" backText="返回" backPage="navIndex" gap=14
+    row #topBar name="自建顶栏" [fillx40] layout=row gap=10
+      button #menuBtn name="菜单键" [36x32] "≡" variant=ghost fontSize=18 color=$ink
+        +onClick [{"type":"set-panel-state","target":"drawer","state":"open"}]
+      label #topTitle name="顶栏标题" [fillx32] "抽屉导航" fontSize=17 fontWeight=700 color=$ink
+    dynamic-panel #drawer name="导航抽屉面板" [fillx500]
+      :state closed
+        label #drawerHint name="抽屉提示" [fillx20] "点击左上角 ≡ 展开导航" fontSize=13 color=$ink-3
+        label #drawerTitle name="抽屉页标题" [fillx32] "抽屉导航" fontSize=22 fontWeight=700 color=$ink
+        paragraph #drawerDesc name="抽屉说明" [fillx60] "抽屉形态把一级导航收进顶栏, 页面内容区因此更完整。" fontSize=14 lineHeight=22 color=$ink-2
+      :state open
+        box #drawerBox name="抽屉内容" [fillx500] layout=column gap=8 fill=$bg
+          row #drawerHead name="抽屉标题行" [fillx40] layout=row justify=between
+            label #drawerTitle2 name="抽屉标题" [fillx24] "导航" fontSize=18 fontWeight=700 color=$ink
+            button #drawerClose name="关闭抽屉按钮" [fillx32] "×" variant=ghost color=$ink-2
+              +onClick [{"type":"set-panel-state","target":"drawer","state":"closed"}]
+          box #drawerItems name="抽屉导航项" [fillx280] layout=column gap=6
+            button #drawerItem1 name="抽屉项-首页" [fillx44] "首页" goto=navBottom variant=secondary fontSize=14
+            button #drawerItem2 name="抽屉项-搜索" [fillx44] "搜索" goto=navIcons variant=secondary fontSize=14
+            button #drawerItem3 name="抽屉项-统计" [fillx44] "统计" goto=navImage variant=secondary fontSize=14
+            button #drawerItem4 name="抽屉项-表单" [fillx44] "表单" goto=navForm variant=secondary fontSize=14
+          label #drawerTip name="抽屉底部提示" [fillx20] "点击任意一项即关闭抽屉" fontSize=12 color=$ink-3
+
+# --------------------------------------------------------------------------
+# 形态 C: 返回按钮的多种写法
+#   phone-shell 的 backText 可填任意文字: "返回" / "<" / "<-" / "‹" / "✕"
+#   也可完全不要返回键 (backPage 不给), 改用顶栏右侧动作
+# --------------------------------------------------------------------------
+page #navForm name="表单页" device=iphone-x
+  phone-shell #shell title="表单页" backText="<-" backPage="navIndex" gap=14
+    label #formLabel name="表单标签" [fillx20] "这是一个返回按钮为 '<-' 的页面" fontSize=13 color=$ink-3
+    label #formTitle name="表单标题" [fillx32] "流程页" fontSize=22 fontWeight=700 color=$ink
+    button #formAction name="表单操作按钮" [fillx48] "提交" fill=$act color=#1A1205 fontSize=15 fontWeight=700
+
+# --------------------------------------------------------------------------
+# 形态 D: 侧边常驻导航 —— 一级区多时用, 不占底部
+#   这里用一行图标条示意, 正式项目可换成左侧竖排
+# --------------------------------------------------------------------------
+page #navSide name="侧边导航" device=iphone-x
+  phone-shell #shell title="侧边导航" backText="返回" backPage="navIndex" gap=14
+    row #sideBar name="侧边导航条" [fillx56] layout=row gap=8
+      box #sideItem1 name="侧边项1" [fillx56] layout=column gap=4 padding=8 radius=12 fill=$surface-2
+        icon #sideIcon1 name="侧边图标1" [20x20] icon="layers" color=$sys
+        label #sideText1 name="侧边文字1" [fillx16] "资料" fontSize=11 color=$ink-2
+      box #sideItem2 name="侧边项2" [fillx56] layout=column gap=4 padding=8 radius=12 fill=$surface-2
+        icon #sideIcon2 name="侧边图标2" [20x20] icon="settings" color=$ink-3
+        label #sideText2 name="侧边文字2" [fillx16] "设置" fontSize=11 color=$ink-3
+      box #sideItem3 name="侧边项3" [fillx56] layout=column gap=4 padding=8 radius=12 fill=$surface-2
+        icon #sideIcon3 name="侧边图标3" [20x20] icon="clock" color=$ink-3
+        label #sideText3 name="侧边文字3" [fillx16] "记录" fontSize=11 color=$ink-3
+    label #sideTitle name="侧边页标题" [fillx32] "侧边常驻导航" fontSize=22 fontWeight=700 color=$ink
+    paragraph #sideDesc name="侧边说明" [fillx60] "一级区多于五个时, 底部标签放不下, 侧边是更稳的选择。" fontSize=14 lineHeight=22 color=$ink-2
+
+# --------------------------------------------------------------------------
+# 索引页
+# --------------------------------------------------------------------------
+page #navIndex name="导航索引" device=iphone-x
+  phone-shell #shell title="导航形态范例库" gap=14
+    label #navIndexTitle name="索引标题" [fillx32] "导航形态范例库" fontSize=22 fontWeight=700 color=$ink
+    card #navC1 name="入口卡片1" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #navB1 name="底部导航入口" [fillx44] "底部标签导航" goto=navBottom variant=secondary fontSize=13
+    card #navC2 name="入口卡片2" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #navB2 name="抽屉导航入口" [fillx44] "左上角菜单抽屉" goto=navDrawer variant=secondary fontSize=13
+    card #navC3 name="入口卡片3" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #navB3 name="图片导航入口" [fillx44] "图片导航条目" goto=navImage variant=secondary fontSize=13
+    card #navC4 name="入口卡片4" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #navB4 name="侧边导航入口" [fillx44] "侧边常驻导航" goto=navSide variant=secondary fontSize=13

@@ -1,0 +1,97 @@
+# ============================================================================
+# 控件范例库 —— 工具包目前只教了按钮和文本框, 导致生成的项目"控件单调"
+#
+# 本文件把编译器**原生支持、但工具包从未记录**的表单控件补齐:
+#   下拉菜单 (combobox / droplist) · 单选框 (radio) · 复选框 (checkbox)
+#   列表框 (listbox) · 输入框 (input) · 文本域 (textarea)
+#
+# 用法:
+#   1. 按需把某个控件片段复制进自己的页面, **不要整页照搬**
+#   2. 控件类型按项目决策选, 不是"能用什么就用什么" (见 docs/08 决策卡 D8)
+#   3. 选中/未选中态要与业务语义一致, 不要为了好看全选
+#
+# 语法说明见 docs/07-RP1-DSL速查表.md
+# ============================================================================
+rp/1 target=9 name="控件范例库" domain=mobile theme=aurora-glass
+
+palette:
+  # ======================================================================
+  # 中性占位色, 不是最终设计。开工前必须按本项目的设计决策替换。
+  # 详见 docs/08-反模板化设计决策指南.md
+  # ======================================================================
+  $bg = #0E1117
+  $surface = #161A23
+  $surface-2 = #1E232E
+  $surface-3 = #2A303D
+  $line = #303747
+  $brand = #7C8FB5
+  $sys = #6FB3C4
+  $act = #D29A5E
+  $ink = #F0F2F5
+  $ink-2 = #BFC5D0
+  $ink-3 = #7A8296
+
+# --------------------------------------------------------------------------
+# 模式一: 单选与复选 —— 成组出现, 单选互斥、复选独立
+# 注意: 单选框靠 group 属性分组, 同一 group 内互斥; 复选框没有 group
+# --------------------------------------------------------------------------
+var $pick = "尚未选择"
+var $category = "尚未选择"
+var $count = "0 字"
+
+page #choice name="单选与复选" device=iphone-x
+  phone-shell #shell title="选择项" backText="<" backPage="index" gap=14
+    label #qLabel name="问题标签" [fillx20] "选择一个选项" fontSize=13 color=$ink-3
+    box #radioGroup name="单选组" [fillx40] layout=row gap=10
+      radio #optA name="选项A-选中" [fillx40] "选项 A" group="choice" checked=true fill=$brand color=#0E1117
+      radio #optB name="选项B-未选" [fillx40] "选项 B" group="choice" checked=false stroke=$line color=$ink-2
+      radio #optC name="选项C-未选" [fillx40] "选项 C" group="choice" checked=false stroke=$line color=$ink-2
+    label #pickLabel name="当前选择" [fillx20] text={"variable":"pick"} fontSize=13 color=$ink-2
+    label #fLabel name="附加条件标签" [fillx20] "附加条件" fontSize=13 color=$ink-3
+    box #checkGroup name="复选组" [fillx40] layout=row gap=10
+      checkbox #chkA name="复选项A" [fillx40] "条件 A" checked=false color=$sys
+      checkbox #chkB name="复选项B" [fillx40] "条件 B" checked=true color=$sys
+      checkbox #chkC name="复选项C" [fillx40] "条件 C" checked=false color=$sys
+    button #confirm name="确认按钮" [fillx48] "确认" fill=$act color=#1A1205 fontSize=15 fontWeight=700
+      +onClick [{"type":"set-variable","variable":"pick","value":"已确认选择"},{"type":"set-text","target":"pickLabel","text":"已确认选择"}]
+
+# --------------------------------------------------------------------------
+# 模式二: 下拉菜单与列表框 —— 少量选项用下拉, 大量选项用列表框
+# 下拉: combobox (别名 droplist); 列表框: listbox
+# --------------------------------------------------------------------------
+page #dropdown name="下拉与列表" device=iphone-x
+  phone-shell #shell title="下拉与列表" backText="<" backPage="index" gap=14
+    label #ddLabel name="下拉标签" [fillx20] "选择一个分类" fontSize=13 color=$ink-3
+    combobox #category name="分类下拉框" [fillx44] options=["全部分类","分类一","分类二","分类三"] selectedIndex=0 fill=$surface-2 stroke=$line color=$ink radius=12
+      +onChange [{"type":"set-variable","variable":"category","value":"分类已更新"}]
+    label #lbLabel name="列表框标签" [fillx20] "选择多个标签" fontSize=13 color=$ink-3
+    listbox #tags name="标签列表框" [fillx120] options=["标签一","标签二","标签三","标签四"] multiple=true selectedIndices=[0,2] fill=$surface-2 stroke=$line color=$ink radius=12
+    label #catState name="下拉当前值" [fillx20] text={"variable":"category"} fontSize=13 color=$ink-2
+    button #applyTag name="应用标签按钮" [fillx48] "应用" fill=$act color=#1A1205 fontSize=15 fontWeight=700
+      +onClick [{"type":"set-variable","variable":"category","value":"标签已应用"},{"type":"set-text","target":"catState","text":"标签已应用"}]
+
+# --------------------------------------------------------------------------
+# 模式三: 文本输入的两级 —— 单行输入框与多行文本域
+# --------------------------------------------------------------------------
+page #inputPage name="文本输入" device=iphone-x
+  phone-shell #shell title="文本输入" backText="<" backPage="index" gap=14
+    label #kwLabel name="关键词标签" [fillx20] "关键词" fontSize=13 color=$ink-3
+    input #keyword name="关键词输入框" [fillx44] value="" placeholder="输入关键词" fill=$surface-2 stroke=$line color=$ink radius=12
+    label #descLabel name="描述标签" [fillx20] "详细描述" fontSize=13 color=$ink-3
+    textarea #desc name="描述文本域" [fillx104] value="" placeholder="补充说明" fill=$surface-2 stroke=$line color=$ink radius=12
+    label #counter name="字数统计" [fillx20] text={"variable":"count"} fontSize=12 color=$ink-3
+    button #submit name="提交按钮" [fillx48] "提交" fill=$act color=#1A1205 fontSize=15 fontWeight=700
+      +onClick [{"type":"set-variable","variable":"count","value":"已提交"},{"type":"set-text","target":"counter","text":"已提交"}]
+
+# --------------------------------------------------------------------------
+# 索引页: 三个模式的入口
+# --------------------------------------------------------------------------
+page #index name="控件索引" device=iphone-x
+  phone-shell #shell title="控件范例库" gap=14
+    label #indexTitle name="索引标题" [fillx32] "控件范例库" fontSize=22 fontWeight=700 color=$ink
+    card #c1 name="入口卡片1" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #b1 name="单选复选入口" [fillx44] "单选与复选" goto=choice variant=secondary fontSize=13
+    card #c2 name="入口卡片2" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #b2 name="下拉列表入口" [fillx44] "下拉与列表" goto=dropdown variant=secondary fontSize=13
+    card #c3 name="入口卡片3" [fillx72] padding=12 gap=6 radius=14 fill=$surface-2
+      button #b3 name="文本输入入口" [fillx44] "文本输入" goto=inputPage variant=secondary fontSize=13

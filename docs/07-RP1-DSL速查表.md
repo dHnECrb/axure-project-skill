@@ -67,6 +67,68 @@ tabBar={"type":"tab-bar","id":"nav","active":"home","activeIndicator":"dot",
 
 只有一级标签页挂 tabBar；流程页不挂，用返回按钮。
 
+## 7.4b 导航形态变体（完整范例见 `templates/nav-variants.rp1`）
+
+### 返回控件：backText 就是普通文字
+
+```text
+phone-shell #shell title="流程页" backText="返回" backPage="home"
+phone-shell #shell title="流程页" backText="<"   backPage="home"
+phone-shell #shell title="流程页" backText="<-"  backPage="home"
+phone-shell #shell title="流程页" backText="‹"    backPage="home"
+```
+
+> 填什么都行。返回控件的形态是气质的一部分，别默认写“返回”。
+
+### 左上角菜单键 → 抽屉导航
+
+抽屉 = 一个 dynamic-panel 的两个状态（closed / open），菜单键切到 open：
+
+```text
+page #home name="首页" device=iphone-x
+  phone-shell #shell title="首页" gap=14
+    row #topBar [fillx40] layout=row gap=10
+      button #menuBtn [36x32] "≡" variant=ghost fontSize=18 color=$ink
+        +onClick [{"type":"set-panel-state","target":"drawer","state":"open"}]
+      label #topTitle [fillx32] "首页" fontSize=17 fontWeight=700 color=$ink
+    dynamic-panel #drawer [fillx500]
+      :state closed
+        label #hint [fillx20] "点击左上角 ≡ 展开导航" fontSize=13 color=$ink-3
+      :state open
+        box #drawerBox [fillx500] layout=column gap=8 fill=$bg
+          button #item1 [fillx44] "首页" goto=home variant=secondary fontSize=14
+          button #item2 [fillx44] "设置" goto=settings variant=secondary fontSize=14
+```
+
+> **初始态要放在最前面**（这里先写 closed）。菜单键放左侧时**自建一行顶栏**，
+> 不要用 nav-bar 的 `actions` —— 那个位置在标题栏右边。
+
+### 导航条目：文字 / 图标 / 图片
+
+```text
+# 纯文字: 直接用 tabBar 的 items[].label
+page #p name="页" device=iphone-x
+  phone-shell #shell title="页" tabBar={"type":"tab-bar","id":"nav","active":"home","activeIndicator":"underline","activeColor":"#6FB3C4","inactiveColor":"#7A8296","items":[{"id":"home","label":"首页","goto":"home"}]}
+
+# 图标条目: 自建导航行 (tabBar 的 items[].icon 不渲染)
+    row #navRow [fillx64] layout=row gap=8
+      box #nav1 [fillx64] layout=column gap=4 padding=6 radius=12 fill=$surface-2
+        icon #navIcon1 [24x24] icon="home" color=$sys
+        label #navText1 [fillx18] "首页" fontSize=11 color=$ink-2
+
+# 图片条目: 把 icon 换成 image, 指向真实素材
+        image #navPic [24x24] src="assets/nav_home.png" radius=6
+```
+
+| 要点 | 说明 |
+| --- | --- |
+| `tabBar` 的 `items[].icon` | **不渲染**，只认 `label` |
+| 内置图标名 | `home` `search` `chart` `settings` `clock` `layers` `cpu` `heart` `star` `plus` `check` `zap` `bell` `book` `shield` `filter` `sparkles` `arrow-left` 等 |
+| 图片条目 | `image` 需要真实素材路径（相对源文件目录） |
+| 条目样式 | 一次只选一种，不要同屏混用 |
+
+---
+
 ## 7.5 常用元件
 
 ```text
@@ -87,6 +149,38 @@ list-item #x name="列表项" [fillx56] title="主标题" subtitle="副标题" m
 stat-row #x name="统计行" [fillx68] items=[{"label":"场次","value":"12"},{"label":"角色","value":"3"}]
 sparkline #x name="迷你曲线" [fillx32] points=[2,4,3,5,4,7,6,8] color=$accent smooth=true
 progress-bar #x name="进度条" [fillx8] label="节奏" value=0.78 max=1 w=fill barFill=$accent trackFill=$surface-3
+```
+
+### 表单控件（v1.2 补齐 · 完整范例见 `templates/controls.rp1`）
+
+> 编译器**原生支持**下列控件，v1.1 未收录，导致项目清一色只有按钮与文本框。
+> 完整可编译范例在 `templates/controls.rp1`，先看那一份再抄片段。
+
+```text
+radio #optA [fillx40] "选项 A" group="grp1" checked=true
+radio #optB [fillx40] "选项 B" group="grp1" checked=false stroke=$line color=$ink-2
+checkbox #chkA [fillx40] "条件 A" checked=false color=$sys
+combobox #cat [fillx44] options=["全部分类","分类一","分类二"] selectedIndex=0 fill=$surface-2 stroke=$line color=$ink radius=12
+droplist #cat2 [fillx44] options=["甲","乙","丙"] selectedIndex=2
+listbox #tags [fillx120] options=["一","二","三","四"] multiple=true selectedIndices=[0,2]
+input #kw [fillx44] value="" placeholder="输入关键词" fill=$surface-2 stroke=$line color=$ink radius=12
+textarea #desc [fillx104] value="" placeholder="补充说明" fill=$surface-2 stroke=$line color=$ink radius=12
+```
+
+| 控件 | 关键属性 | 动作 |
+| --- | --- | --- |
+| `radio` | `group`（同组互斥）、`checked` | `set-check` |
+| `checkbox` | `checked` | `set-check` |
+| `combobox` / `droplist` | `options`、`selectedIndex` | `set-option` |
+| `listbox` | `options`、`multiple`、`selectedIndices` | `set-option` |
+
+> **注意**：`radio` / `checkbox` **不支持** `variant`（那是按钮的实心/描边属性）。
+未选中态用 `stroke` + `color` 表达，直接抄 `templates/controls.rp1` 里的写法。
+
+读取控件当前值用 `@` 表达式：
+
+```text
+label #status [fillx20] "='选项=' + text(@optA) + ' 分类=' + @cat" fontSize=13
 ```
 
 ### 常用几何与外观属性
